@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>机电系统故障报告系统-登录</title>
+    <!-- 锁定Tailwind版本，避免CDN更新导致样式异常 -->
+    <script src="https://cdn.tailwindcss.com/v3.4.16"></script>
+    <style>
+        .login-container { box-shadow: 0 4px 20px rgba(0,0,0,0.1); }
+        .input-item { transition: border-color 0.3s ease; }
+        .input-item:focus { border-color: #3b82f6; outline: none; }
+        .hidden { display: none; }
+    </style>
+</head>
+<body class="bg-gray-100 min-h-screen flex items-center justify-center p-4">
+    <div class="login-container w-full max-w-md bg-white rounded-lg p-8">
+        <h1 class="text-2xl font-bold text-center text-gray-800 mb-6">机电系统故障报告系统</h1>
+        
+        <div class="mb-4">
+            <label class="block text-gray-700 font-medium mb-2">用户名：</label>
+            <input type="text" id="username" class="input-item w-full p-3 border border-gray-300 rounded-lg" placeholder="请输入用户名">
+        </div>
+        
+        <div class="mb-6">
+            <label class="block text-gray-700 font-medium mb-2">密码：</label>
+            <input type="password" id="password" class="input-item w-full p-3 border border-gray-300 rounded-lg" placeholder="请输入密码">
+        </div>
+        
+        <div class="flex gap-4 justify-center">
+            <button id="loginBtn" class="bg-blue-600 hover:bg-blue-700 text-white font-medium py-3 px-8 rounded-lg transition-colors duration-300">
+                确定
+            </button>
+            <button id="closeBtn" class="bg-gray-600 hover:bg-gray-700 text-white font-medium py-3 px-8 rounded-lg transition-colors duration-300">
+                关闭
+            </button>
+        </div>
+        
+        <div id="errorTip" class="mt-4 text-center text-red-600 hidden">用户名或密码错误，请重试！</div>
+        <div id="successTip" class="mt-4 text-center text-green-600 hidden">验证成功！正在跳转...</div>
+    </div>
+
+    <script>
+        // 生产环境：固定验证账号（可后续对接数据库）
+        const validUser = { id: "1", pwd: "1" };
+        // 元素获取
+        const [loginBtn, closeBtn, usernameInput, passwordInput, errorTip, successTip] = [
+            'loginBtn', 'closeBtn', 'username', 'password', 'errorTip', 'successTip'
+        ].map(id => document.getElementById(id));
+
+        // 登录逻辑（适配部署环境的相对路径跳转）
+        loginBtn.addEventListener('click', function() {
+            errorTip.classList.add('hidden');
+            successTip.classList.add('hidden');
+            
+            const inputUsername = usernameInput.value.trim();
+            const inputPassword = passwordInput.value.trim();
+
+            if (!inputUsername || !inputPassword) {
+                errorTip.textContent = "用户名和密码不能为空！";
+                errorTip.classList.remove('hidden');
+                return;
+            }
+
+            if (inputUsername === validUser.id && inputPassword === validUser.pwd) {
+                successTip.classList.remove('hidden');
+                // 部署环境：直接用相对路径跳转（核心修改，适配服务器路径）
+                setTimeout(() => {
+                    window.location.href = './report.html'; // 部署后绝对可靠的相对路径
+                }, 500);
+            } else {
+                errorTip.textContent = "用户名或密码错误，请重试！";
+                errorTip.classList.remove('hidden');
+                passwordInput.value = '';
+            }
+        });
+
+        closeBtn.addEventListener('click', function() {
+            window.close();
+            if (!window.closed) alert('请手动关闭当前网页窗口');
+        });
+
+        // 回车登录
+        document.addEventListener('keydown', e => e.key === 'Enter' && loginBtn.click());
+    </script>
+</body>
+</html>
